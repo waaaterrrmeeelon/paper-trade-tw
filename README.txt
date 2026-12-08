@@ -22,3 +22,4 @@
 4. 點「加入」。
 
 iOS 版本不同時，選單文字可能略有差異。
+Trigger GitHub Pages deployment
