@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="練習投資"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><title>練習投資｜台股模擬交易</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d2e;--panel2:#172438;--line:#26364d;--text:#edf3fb;--muted:#9aabc0;--green:#25c18a;--red:#ff6b78;--blue:#79aefc;--yellow:#f5c76b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px max(18px,calc((100% - 1180px)/2));background:linear-gradient(120deg,#14253d,#101827);border-bottom:1px solid var(--line)}
+.brand{font-size:12px;letter-spacing:2px;color:var(--blue);font-weight:800}.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:24px;margin:4px 0}.sub{color:var(--muted);font-size:13px}
+main{max-width:1180px;margin:22px auto;padding:0 16px 50px}.notice{background:#2b281b;border:1px solid #5a4c28;color:#f4d995;padding:11px 14px;border-radius:12px;font-size:13px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.panel,.metric{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:16px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:23px;margin-top:5px;font-variant-numeric:tabular-nums}.positive{color:var(--red)}.negative{color:var(--green)}.neutral{color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow:auto;margin:20px 0 14px}.tab,button{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 13px;border-radius:10px;cursor:pointer;font:inherit}.tab.active{background:#24416a;border-color:#4778b8}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.8fr);gap:14px}.panel h2{font-size:17px;margin:0 0 12px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input,.formrow input,.formrow select{background:#0d1726;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}.toolbar input{flex:1;min-width:140px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}th,td{text-align:right;padding:11px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}.stockname{font-weight:700}.code{display:block;color:var(--muted);font-size:11px}.smallbtn{padding:6px 9px;font-size:12px;margin-left:4px}.buybtn{background:#163c35;border-color:#276c5c}.sellbtn{background:#48252e;border-color:#79404b}.muted{color:var(--muted)}.formrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.formrow label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.formrow input,.formrow select{width:100%}.wide{grid-column:1/-1}.primary{background:#28558b;border-color:#477bb5;width:100%;margin-top:8px}.pill{font-size:11px;border-radius:99px;padding:3px 8px;background:#26384e;color:#c7d8ec}.rowbetween{display:flex;justify-content:space-between;gap:10px;align-items:center}.empty{text-align:center;padding:26px;color:var(--muted)}.statline{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.foot{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.7}.hidden{display:none!important}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#24364d;border:1px solid #49617d;padding:11px 16px;border-radius:10px;display:none;z-index:4}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.metric strong{font-size:20px}}
+@media(max-width:420px){h1{font-size:20px}.metric{padding:12px}.metric strong{font-size:18px}}
+</style></head>
+<body>
+<header><div class="headrow"><div><div class="brand">PAPER TRADE · TAIWAN</div><h1>練習投資｜台股模擬交易</h1><div class="sub">用虛擬資金認識市場，從每一筆交易學習</div></div><span class="pill">模擬帳戶・不連結券商</span></div></header>
+<main>
+<div class="notice">行情提醒：本工具使用證交所／櫃買中心公開的「最新可取得日行情」，不是盤中即時報價。頁面會定時重新讀取資料；休市時通常仍顯示最近交易日。請看每檔股票旁的資料日期。</div>
+<section class="grid">
+ <div class="metric"><small>總資產</small><strong id="total">NT$500,000</strong></div>
+ <div class="metric"><small>可用現金</small><strong id="cash">NT$500,000</strong></div>
+ <div class="metric"><small>持有股票市值</small><strong id="marketValue">NT$0</strong></div>
+ <div class="metric"><small>未實現損益</small><strong id="unrealized" class="neutral">NT$0</strong></div>
+</section>
+<div class="tabs">
+ <button class="tab active" data-tab="market">市場行情</button><button class="tab" data-tab="portfolio">我的持倉</button><button class="tab" data-tab="history">交易紀錄</button><button class="tab" data-tab="learn">新手教室</button>
+</div>
+<section id="market" class="tabpage">
+ <div class="layout">
+  <div class="panel">
+   <div class="rowbetween"><h2>台股行情</h2><span class="pill" id="quoteStatus">準備載入</span></div>
+   <div class="toolbar"><input id="search" placeholder="搜尋股票名稱或代號，例如 2330"><button id="refresh">更新行情</button></div>
+   <div class="tablewrap"><table><thead><tr><th>股票</th><th>收盤價</th><th>漲跌</th><th>成交量</th><th>操作</th></tr></thead><tbody id="quotes"><tr><td colspan="5" class="empty">正在載入公開行情…</td></tr></tbody></table></div>
+   <div class="foot" id="asof">資料來源：臺灣證券交易所、證券櫃檯買賣中心。</div>
+  </div>
+  <div class="panel">
+   <h2>下單區</h2>
+   <div class="muted" style="font-size:13px">選擇股票後輸入股數。台股整股以 1 張＝1,000 股計算；本模擬器也允許輸入零股股數練習。</div>
+   <div class="formrow"><div class="wide"><label>股票代號</label><input id="tradeCode" placeholder="例如 2330"></div>
+   <div class="wide"><label>股票名稱</label><input id="tradeName" placeholder="選取行情股票後自動帶入"></div>
+   <div><label>交易方向</label><select id="side"><option value="buy">買進</option><option value="sell">賣出</option></select></div>
+   <div><label>股數</label><input id="shares" type="number" min="1" step="1" placeholder="例如 100"></div>
+   <div class="wide"><label>參考價格（元／股）</label><input id="price" type="number" min="0.01" step="0.01" placeholder="選股後自動帶入"></div>
+   <div class="wide statline"><span>預估成交金額</span><b id="estimate">NT$0</b></div>
+   <div class="wide statline"><span>預估手續費（買賣各 0.1425%，未計折扣）</span><b id="fee">NT$0</b></div>
+   </div>
+   <button class="primary" id="submitTrade">確認模擬交易</button>
+   <div class="foot">為了教學簡化，暫以手續費 0.1425% 計算；未計證交稅、券商折扣、最低手續費及價格跳動單位。賣出時另提醒：台股一般股票證交稅通常為 0.3%，ETF 稅率不同，本版本暫不納入。成交價採你輸入的參考價格，不代表真實委託成交。</div>
+  </div>
+ </div>
+</section>
+<section id="portfolio" class="tabpage hidden"><div class="panel"><h2>我的持倉</h2><div class="tablewrap"><table><thead><tr><th>股票</th><th>持有股數</th><th>平均成本</th><th>目前參考價</th><th>未實現損益</th></tr></thead><tbody id="holdings"></tbody></table></div></div></section>
+<section id="history" class="tabpage hidden"><div class="panel"><h2>交易紀錄</h2><div class="tablewrap"><table><thead><tr><th>時間</th><th>股票</th><th>方向</th><th>股數</th><th>成交價</th><th>金額</th></tr></thead><tbody id="historyRows"></tbody></table></div><button id="reset" style="margin-top:14px">重設模擬帳戶</button></div></section>
+<section id="learn" class="tabpage hidden"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+ <div class="panel"><h2>股票是什麼？</h2><p class="muted">股票代表公司的一部分所有權。買進股票，就成為該公司的股東之一；股價會隨市場供需與公司、產業及整體經濟消息變動。</p></div>
+ <div class="panel"><h2>股價與漲跌</h2><p class="muted">收盤價是當天交易結束時最後形成的價格。漲跌是和前一交易日收盤價比較，不代表未來一定繼續漲或跌。</p></div>
+ <div class="panel"><h2>成交量</h2><p class="muted">代表一段時間內成交的股數。成交量變大表示交易較熱絡，但不能單靠成交量判斷股票一定會上漲。</p></div>
+ <div class="panel"><h2>ETF</h2><p class="muted">ETF 是在交易所買賣的基金，常追蹤一個指數或一組資產。它仍有價格波動與投資風險，不等於保本。</p></div>
+ <div class="panel"><h2>未實現損益</h2><p class="muted">用目前參考價格估算持倉價值與成本的差額。尚未賣出前，通常稱為未實現損益。</p></div>
+ <div class="panel"><h2>分散風險</h2><p class="muted">把資金集中在單一公司，容易受到該公司事件影響。認識產業、公司基本面及風險，比追逐短期漲幅更重要。</p></div>
+ </div></section>
+<div class="foot">行情資料來源：臺灣證券交易所 OpenAPI（上市）、證券櫃檯買賣中心 OpenAPI（上櫃）。公開資料可能延遲、暫時無法連線或欄位調整。本工具僅供學習，不構成投資建議。模擬資料保存在目前瀏覽器的本機儲存空間。</div>
+</main><div class="toast" id="toast"></div>
+<script>
+const START=500000, FEE=.001425;
+const SEED=[
+ ['2330','台積電','上市'],['2317','鴻海','上市'],['2454','聯發科','上市'],['2308','台達電','上市'],
+ ['2881','富邦金','上市'],['2882','國泰金','上市'],['0050','元大台灣50','上市'],['0056','元大高股息','上市'],
+ ['00878','國泰永續高股息','上市'],['00919','群益台灣精選高息','上市'],['6488','環球晶','上櫃'],['3105','穩懋','上櫃']
+];
+let quotes=[], account=load();
+function load(){try{let x=JSON.parse(localStorage.getItem('paperTradeTW'));if(x&&typeof x.cash==='number')return x}catch(e){}return {cash:START,holdings:{},history:[]}}
+function save(){localStorage.setItem('paperTradeTW',JSON.stringify(account));renderAccount()}
+function money(n){return 'NT$'+Math.round(n).toLocaleString('en-US')}
+function num(v){if(v==null)return NaN;let s=String(v).replace(/,/g,'').replace(/[＋+]/g,'').trim();if(!s||s==='--'||s==='X')return NaN;return Number(s)}
+function pick(o,keys){for(const k of keys){if(o[k]!=null&&o[k]!=='')return o[k]}return ''}
+function normalize(row,market){
+ const code=String(pick(row,['Code','SecuritiesCompanyCode','股票代號','代號','證券代號'])).trim();
+ const name=String(pick(row,['Name','CompanyName','股票名稱','名稱','證券名稱'])).trim();
+ const close=num(pick(row,['ClosingPrice','Close','Closing_price','收盤價','最後成交價']));
+ const change=num(pick(row,['Change','漲跌','漲跌價差']));
+ const volume=num(pick(row,['TradeVolume','TradingShares','成交股數','成交量','成交金額(元)']));
+ if(!code||!name||!Number.isFinite(close)||close<=0)return null;
+ return {code,name,market,close,change:Number.isFinite(change)?change:0,volume:Number.isFinite(volume)?volume:0};
+}
+async function getJSON(url){let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let d=await r.json();if(!Array.isArray(d))throw Error('資料格式不符');return d}
+async function refresh(){
+ const status=document.getElementById('quoteStatus');status.textContent='更新中…';
+ let all=[],errors=[];
+ try{let d=await getJSON('https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL');all.push(...d.map(x=>normalize(x,'上市')).filter(Boolean))}catch(e){errors.push('上市行情暫時無法取得')}
+ try{let d=await getJSON('https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes');all.push(...d.map(x=>normalize(x,'上櫃')).filter(Boolean))}catch(e){errors.push('上櫃行情暫時無法取得')}
+ if(all.length){quotes=all;status.textContent='已載入 '+all.length+' 檔';document.getElementById('asof').textContent='資料來源：TWSE／TPEx 官方公開行情。行情為最新可取得日資料，並非盤中即時報價。'}
+ else{status.textContent='行情連線失敗';document.getElementById('asof').textContent=errors.join('；')+'。可能是瀏覽器跨來源限制或官方服務暫時不可用。可稍後再試；不會用虛構價格代替。'}
+ renderQuotes();renderAccount();
+}
+function renderQuotes(){
+ const q=document.getElementById('quotes'),term=document.getElementById('search').value.trim().toLowerCase();
+ let list=quotes.filter(x=>(x.code+x.name).toLowerCase().includes(term)).slice(0,120);
+ if(!list.length){q.innerHTML='<tr><td colspan="5" class="empty">'+(quotes.length?'沒有符合的股票':'目前沒有行情資料。請按「更新行情」重試。')+'</td></tr>';return}
+ q.innerHTML=list.map(x=>`<tr><td><span class="stockname">${x.name}</span><span class="code">${x.code}・${x.market}</span></td><td>${x.close.toFixed(2)}</td><td class="${x.change>0?'positive':x.change<0?'negative':'neutral'}">${x.change>0?'+':''}${x.change.toFixed(2)}</td><td>${Math.round(x.volume).toLocaleString()}</td><td><button class="smallbtn buybtn" data-code="${x.code}" data-side="buy">買</button><button class="smallbtn sellbtn" data-code="${x.code}" data-side="sell">賣</button></td></tr>`).join('');
+ q.querySelectorAll('button').forEach(b=>b.onclick=()=>selectStock(b.dataset.code,b.dataset.side));
+}
+function selectStock(code,side){let x=quotes.find(y=>y.code===code);if(!x)return;document.getElementById('tradeCode').value=x.code;document.getElementById('tradeName').value=x.name;document.getElementById('price').value=x.close;document.getElementById('side').value=side;calc();document.querySelector('[data-tab="market"]').click()}
+function calc(){let p=Number(document.getElementById('price').value)||0,s=Number(document.getElementById('shares').value)||0,amount=p*s,fee=amount*FEE;document.getElementById('estimate').textContent=money(amount);document.getElementById('fee').textContent=money(fee)}
+function renderAccount(){
+ let mv=0,un=0;Object.entries(account.holdings).forEach(([c,h])=>{let q=quotes.find(x=>x.code===c),p=q?q.close:h.avg;mv+=h.qty*p;un+=h.qty*(p-h.avg)});
+ document.getElementById('cash').textContent=money(account.cash);document.getElementById('marketValue').textContent=money(mv);document.getElementById('total').textContent=money(account.cash+mv);
+ let u=document.getElementById('unrealized');u.textContent=(un>0?'+':'')+money(un);u.className=un>0?'positive':un<0?'negative':'neutral';
+ let rows=Object.entries(account.holdings).filter(([c,h])=>h.qty>0).map(([c,h])=>{let q=quotes.find(x=>x.code===c),p=q?q.close:h.avg,v=h.qty*(p-h.avg);return `<tr><td>${h.name}<span class="code">${c}</span></td><td>${h.qty.toLocaleString()}</td><td>${h.avg.toFixed(2)}</td><td>${p.toFixed(2)}</td><td class="${v>0?'positive':v<0?'negative':'neutral'}">${v>0?'+':''}${money(v)}</td></tr>`}).join('');
+ document.getElementById('holdings').innerHTML=rows||'<tr><td colspan="5" class="empty">目前尚未持有股票</td></tr>';
+ document.getElementById('historyRows').innerHTML=account.history.length?account.history.slice().reverse().map(t=>`<tr><td>${t.time}</td><td>${t.name}<span class="code">${t.code}</span></td><td class="${t.side==='買進'?'positive':'negative'}">${t.side}</td><td>${t.qty}</td><td>${t.price.toFixed(2)}</td><td>${money(t.amount)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty">尚無交易紀錄</td></tr>';
+}
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function trade(){
+ let c=document.getElementById('tradeCode').value.trim(),name=document.getElementById('tradeName').value.trim()||c,side=document.getElementById('side').value,qty=Math.floor(Number(document.getElementById('shares').value)),price=Number(document.getElementById('price').value);
+ if(!c||!Number.isInteger(qty)||qty<=0||!Number.isFinite(price)||price<=0){toast('請填入正確的股票代號、股數與價格');return}
+ let amount=qty*price,fee=amount*FEE,h=account.holdings[c]||{name,qty:0,avg:0};
+ if(side==='buy'){
+  let cost=amount+fee;if(cost>account.cash){toast('可用現金不足，無法買進');return}
+  h.avg=(h.avg*h.qty+amount+fee)/(h.qty+qty);h.qty+=qty;h.name=name;account.cash-=cost;
+ }else{
+  if(qty>h.qty){toast('賣出股數超過目前持有股數');return}
+  account.cash+=amount-fee;h.qty-=qty;if(h.qty===0)h.avg=0;
+ }
+ account.holdings[c]=h;account.history.push({time:new Date().toLocaleString('zh-TW',{hour12:false}),code:c,name,side:side==='buy'?'買進':'賣出',qty,price,amount,fee});
+ save();toast(side==='buy'?'模擬買進成功':'模擬賣出成功');document.getElementById('shares').value='';calc();
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabpage').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));if(b.dataset.tab!=='market')renderAccount()});
+document.getElementById('search').oninput=renderQuotes;document.getElementById('refresh').onclick=refresh;document.getElementById('shares').oninput=calc;document.getElementById('price').oninput=calc;document.getElementById('submitTrade').onclick=trade;
+document.getElementById('tradeCode').onchange=()=>{let x=quotes.find(q=>q.code===document.getElementById('tradeCode').value.trim());if(x){document.getElementById('tradeName').value=x.name;document.getElementById('price').value=x.close;calc()}};
+document.getElementById('reset').onclick=()=>{if(confirm('確定清除所有模擬持倉與交易紀錄，並恢復 50 萬元？')){account={cash:START,holdings:{},history:[]};save();renderAccount();toast('模擬帳戶已重設')}};
+refresh();setInterval(refresh,5*60*1000);renderAccount();
+</script><script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {})); }</script>
+</body></html>
